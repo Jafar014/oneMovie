@@ -23,8 +23,37 @@ const applyTheme = (appearance: Appearance) => {
     const isDark =
         appearance === 'dark' || (appearance === 'system' && prefersDark());
 
-    document.documentElement.classList.toggle('dark', isDark);
-    document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+    document.documentElement.classList.add('theme-transitioning');
+
+    const overlay = document.createElement('div');
+    overlay.id = 'theme-overlay';
+    overlay.style.cssText = `
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.15s ease-out;
+        background-color: ${isDark ? '#0a0a0a' : '#FDFDFC'};
+    `;
+    document.body.appendChild(overlay);
+
+    requestAnimationFrame(() => {
+        overlay.style.opacity = '1';
+        setTimeout(() => {
+            document.documentElement.classList.toggle('dark', isDark);
+            document.documentElement.style.colorScheme = isDark
+                ? 'dark'
+                : 'light';
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                overlay.remove();
+                document.documentElement.classList.remove(
+                    'theme-transitioning',
+                );
+            }, 150);
+        }, 150);
+    });
 };
 
 const mediaQuery = () => {

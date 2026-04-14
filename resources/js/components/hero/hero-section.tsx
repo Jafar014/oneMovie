@@ -1,8 +1,8 @@
+import { cn } from '@/lib/utils';
 import { HeroImage } from './hero-image';
 import { HeroNavbar } from './hero-navbar';
 import { HeroOverlay } from './hero-overlay';
 import { HeroSearch } from './hero-search';
-import { cn } from '@/lib/utils';
 
 interface HeroSectionProps {
     className?: string;
@@ -22,33 +22,32 @@ export function HeroSection({
     subtitle = 'Discover and explore thousands of movies',
 }: HeroSectionProps) {
     return (
-        <section 
+        <section
             className={cn(
-                'relative w-full h-[60vh] min-h-[400px] max-h-[800px] overflow-hidden',
-                className
+                'relative h-[75vh] max-h-[900px] min-h-[500px] w-full overflow-hidden',
+                className,
             )}
-            
         >
             <HeroNavbar />
 
-            <HeroImage 
+            <HeroImage
                 fallbackImage={fallbackImage}
                 className="absolute inset-0"
             />
-            
+
             <HeroOverlay opacity={overlayOpacity} />
-            
-            <div className="relative z-10 flex flex-col items-center justify-center h-full px-4 animate-slide-in">
-                <div className="text-center mb-8">
-                    <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 drop-shadow-lg">
+
+            <div className="relative z-10 flex h-full animate-slide-in flex-col items-center justify-center px-4">
+                <div className="mb-8 text-center">
+                    <h1 className="mb-4 text-4xl font-bold text-white drop-shadow-lg md:text-5xl lg:text-6xl">
                         {title}
                     </h1>
-                    <p className="text-lg md:text-xl text-gray-200 drop-shadow-md max-w-xl mx-auto animation-delay-400">
+                    <p className="animation-delay-400 mx-auto max-w-xl text-lg text-gray-200 drop-shadow-md md:text-xl">
                         {subtitle}
                     </p>
                 </div>
-                
-                <HeroSearch 
+
+                <HeroSearch
                     onSearch={onSearch}
                     placeholder="Search for movies..."
                 />

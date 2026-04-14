@@ -1,7 +1,40 @@
-import { Head, router } from '@inertiajs/react';
+import { Footer } from '@/components/footer';
 import { HeroSection } from '@/components/hero';
+import { MovieListSection } from '@/components/movie';
+import {
+    fetchPopularMovies,
+    fetchTopRatedMovies,
+    fetchTrendingMovies,
+    Movie,
+} from '@/lib/tmdb';
+import { Head, router } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
 export default function Home() {
+    const [trendingMovies, setTrendingMovies] = useState<Movie[]>([]);
+    const [topRatedMovies, setTopRatedMovies] = useState<Movie[]>([]);
+    const [popularMovies, setPopularMovies] = useState<Movie[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        async function loadMovies() {
+            setIsLoading(true);
+            try {
+                const [trending, topRated, popular] = await Promise.all([
+                    fetchTrendingMovies(),
+                    fetchTopRatedMovies(),
+                    fetchPopularMovies(),
+                ]);
+                setTrendingMovies(trending);
+                setTopRatedMovies(topRated);
+                setPopularMovies(popular);
+            } finally {
+                setIsLoading(false);
+            }
+        }
+        loadMovies();
+    }, []);
+
     const handleSearch = (query: string) => {
         if (query.trim()) {
             router.visit(`/search?q=${encodeURIComponent(query)}`);
@@ -18,16 +51,27 @@ export default function Home() {
                     overlayOpacity={50}
                     onSearch={handleSearch}
                 />
-                <main className="container mx-auto px-4 py-12">
-                    <section className="text-center">
-                        <h2 className="text-2xl font-semibold mb-4 text-[#1b1b18] dark:text-[#EDEDEC]">
-                            Featured Content
-                        </h2>
-                        <p className="text-[#706f6c] dark:text-[#A1A09A]">
-                            Start exploring by searching for your favorite movies above.
-                        </p>
-                    </section>
+                <main>
+                    <MovieListSection
+                        title="Trending Movies"
+                        movies={trendingMovies}
+                        isLoading={isLoading}
+                        type="trending"
+                    />
+                    <MovieListSection
+                        title="Most Viewed"
+                        movies={topRatedMovies}
+                        isLoading={isLoading}
+                        type="top-rated"
+                    />
+                    <MovieListSection
+                        title="Popular Movies"
+                        movies={popularMovies}
+                        isLoading={isLoading}
+                        type="popular"
+                    />
                 </main>
+                <Footer />
             </div>
         </>
     );
